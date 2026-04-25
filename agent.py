@@ -1,5 +1,5 @@
 import salabim as sim 
-import message 
+from message import Message 
 
 
 class Agent(sim.Component):
@@ -7,6 +7,9 @@ class Agent(sim.Component):
         super().__init__()
         self.message_center = message_center
         self.message_queue = []
+        self.state = 'init'
+        self.expect_message_criterions=[]
+        self.expected_message = None 
         
     def send(self, message):
         receiver = message.receiver #expect to be agent
@@ -15,10 +18,28 @@ class Agent(sim.Component):
 
     def receive(self, message):
         self.message_queue.apend(message)
+        self.process_messages()
+
+    def process_messages(self):
+        for msg in self.message_queue[::-1]:
+            for cri in self.expect_message_criterions:
+                if cri(msg):
+                    self.expected_message = msg
+                    self.activate()
+                    
+            
+    
+    def state_for(self, state_name, duration):
+        self.state = state_name 
+        self.hold(duration)
+        self.state = None
         
-    def expect(self, criterion):
+    def expect_message(self, criterion, state_name):
         # expect a message of criterion; activate 
-        self.activate_when(
+        self.expect_message_criterions.append(criterion)
+        self.state=state_name 
+        self.hold()
+        self.state=None
 
 
 
