@@ -17,7 +17,7 @@ class Agent(sim.Component):
         message.receiver.receive(message)
 
     def receive(self, message):
-        self.message_queue.apend(message)
+        self.message_queue.append(message)
         self.process_messages()
 
     def process_messages(self):
@@ -38,10 +38,10 @@ class Agent(sim.Component):
         # expect a message of criterion; activate 
         self.expect_message_criterions.append(criterion)
         self.state=state_name 
-        self.hold()
+        self.passivate()
+        print("expected msg arrive:", self.expected_message)
+        assert criterion(self.expected_message)
         self.state=None
-
-
 
 
 
