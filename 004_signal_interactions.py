@@ -9,9 +9,11 @@ def get_token():
     return random.randint(0, 9999999999)
 
 
-
 # typical example: generator/worker
 class Generator(Agent):
+    def __repr__(self):
+        return "Gen"
+        
     def process(self):
         while True:
             t1 = random.randint(10, 20)
@@ -50,6 +52,9 @@ class Generator(Agent):
 
 
 class Worker(Agent):
+    def __repr__(self):
+        return "Worker"
+        
     def process(self):
         while True:
             self.expect_message(
@@ -57,7 +62,7 @@ class Worker(Agent):
                 "waiting_for_work"
             )
 
-            print(f"starting message for {self}: {self.expected_message}")
+            self.pr(f"starting message: {self.expected_message}")
 
             # go to the place
             travel_time = random.randint(10, 20)
@@ -87,10 +92,11 @@ class Worker(Agent):
                 token=self.expected_message.token,
                 payload=None,
             )
+            self.send(repl)
 
 
 env = sim.Environment()
 worker = Worker()
 generator = Generator()
 generator.worker = worker 
-env.run(till=500)
+env.run(till=5000)
